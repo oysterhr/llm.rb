@@ -37,4 +37,26 @@ RSpec.describe "LLM::OpenAI::ResponseAdapter::Responds" do
   it "exposes content like a completion response" do
     expect(responds.content).to eq("hello\n")
   end
+
+  it "returns 0 cached tokens without usage" do
+    expect(responds.cached_tokens).to eq(0)
+  end
+
+  context "when usage reports cached input tokens" do
+    let(:body) do
+      LLM::Object.from(
+        model: "test-model",
+        output: [],
+        usage: {
+          input_tokens: 100, output_tokens: 20, total_tokens: 120,
+          input_tokens_details: {cached_tokens: 64},
+          output_tokens_details: {reasoning_tokens: 12}
+        }
+      )
+    end
+
+    it "returns the cached and reasoning tokens" do
+      expect(responds.usage).to have_attributes(input_tokens: 100, cached_tokens: 64, cache_creation_tokens: 0, reasoning_tokens: 12)
+    end
+  end
 end

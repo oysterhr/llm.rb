@@ -44,6 +44,22 @@ module LLM::Contract
     end
 
     ##
+    # @return [Integer]
+    #  Returns the number of input tokens read from the provider's prompt cache.
+    #  Providers that do not report it return 0.
+    def cached_tokens
+      raise NotImplementedError, "#{self.class} does not implement '#{__method__}'"
+    end
+
+    ##
+    # @return [Integer]
+    #  Returns the number of input tokens written to the provider's prompt cache.
+    #  Providers that do not report it return 0.
+    def cache_creation_tokens
+      raise NotImplementedError, "#{self.class} does not implement '#{__method__}'"
+    end
+
+    ##
     # @return [String]
     #  Returns the LLM response
     def content
@@ -72,7 +88,9 @@ module LLM::Contract
         input_tokens:,
         output_tokens:,
         reasoning_tokens:,
-        total_tokens:
+        total_tokens:,
+        cached_tokens:,
+        cache_creation_tokens:
       )
     end
 

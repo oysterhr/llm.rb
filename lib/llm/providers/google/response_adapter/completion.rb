@@ -34,6 +34,18 @@ module LLM::Google::ResponseAdapter
     end
 
     ##
+    # (see LLM::Contract::Completion#cached_tokens)
+    def cached_tokens
+      0
+    end
+
+    ##
+    # (see LLM::Contract::Completion#cache_creation_tokens)
+    def cache_creation_tokens
+      0
+    end
+
+    ##
     # (see LLM::Contract::Completion#total_tokens)
     def total_tokens
       body.usageMetadata.totalTokenCount || 0

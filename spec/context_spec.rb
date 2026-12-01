@@ -497,6 +497,14 @@ RSpec.describe LLM::Context do
       expect(ctx.usage.output_tokens).to eq(0)
       expect(ctx.usage.reasoning_tokens).to eq(0)
       expect(ctx.usage.total_tokens).to eq(0)
+      expect(ctx.usage.cached_tokens).to eq(0)
+      expect(ctx.usage.cache_creation_tokens).to eq(0)
+    end
+
+    it "returns the cache token fields" do
+      usage = LLM::Object.from(input_tokens: 100, cached_tokens: 80, cache_creation_tokens: 5)
+      ctx.messages << LLM::Message.new("assistant", "hello", usage:)
+      expect(ctx.usage).to have_attributes(cached_tokens: 80, cache_creation_tokens: 5)
     end
 
     it "restores persisted compaction state" do

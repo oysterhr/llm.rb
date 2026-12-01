@@ -44,7 +44,9 @@ module LLM
       input_tokens: 0,
       output_tokens: 0,
       reasoning_tokens: 0,
-      total_tokens: 0
+      total_tokens: 0,
+      cached_tokens: 0,
+      cache_creation_tokens: 0
     )
     private_constant :ZERO_USAGE
 
@@ -351,7 +353,9 @@ module LLM
           input_tokens: usage.input_tokens || 0,
           output_tokens: usage.output_tokens || 0,
           reasoning_tokens: usage.reasoning_tokens || 0,
-          total_tokens: usage.total_tokens || 0
+          total_tokens: usage.total_tokens || 0,
+          cached_tokens: usage.cached_tokens || 0,
+          cache_creation_tokens: usage.cache_creation_tokens || 0
         )
       else
         ZERO_USAGE

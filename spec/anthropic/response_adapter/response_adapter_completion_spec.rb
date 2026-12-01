@@ -39,6 +39,20 @@ RSpec.describe "LLM::Anthropic::ResponseAdapter::Completion" do
     it "returns correct total tokens" do
       expect(completion.total_tokens).to eq(30)
     end
+
+    it "returns 0 for cache tokens" do
+      expect(completion.usage).to have_attributes(cached_tokens: 0, cache_creation_tokens: 0)
+    end
+  end
+
+  context "when usage reports prompt cache tokens" do
+    let(:usage) do
+      LLM::Object.from(input_tokens: 10, output_tokens: 20, cache_read_input_tokens: 300, cache_creation_input_tokens: 40)
+    end
+
+    it "returns the cache read and creation tokens" do
+      expect(completion.usage).to have_attributes(input_tokens: 10, cached_tokens: 300, cache_creation_tokens: 40)
+    end
   end
 
   describe "#choices" do
