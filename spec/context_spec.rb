@@ -1047,4 +1047,43 @@ RSpec.describe LLM::Context do
       end
     end
   end
+
+  describe "#cost" do
+    let(:model) { "test-model" }
+    let(:prices) { LLM::Object.from(input: 1.0, output: 10.0, cache_read: 0.1, cache_write: 2.0) }
+    let(:usage) { LLM::Object.from(input_tokens:, output_tokens: 100, cached_tokens: 600_000, cache_creation_tokens: 200_000) }
+
+    before do
+      allow(LLM).to receive(:registry_for).and_return(double("LLM::Registry", cost: prices))
+      allow(ctx).to receive(:usage).and_return(usage)
+    end
+
+    context "when the provider counts cache tokens inside input tokens" do
+      let(:provider) { LLM.openai(key: "test") }
+      let(:input_tokens) { 1_000_000 }
+
+      it "prices cache reads and writes at their own rates" do
+        expect(ctx.cost.input_costs).to be_within(1e-9).of((200_000 * 1.0 + 600_000 * 0.1 + 200_000 * 2.0) / 1_000_000)
+      end
+    end
+
+    context "when the provider counts cache tokens outside input tokens" do
+      let(:provider) { LLM.anthropic(key: "test") }
+      let(:input_tokens) { 200_000 }
+
+      it "adds the cache reads and writes to the input cost" do
+        expect(ctx.cost.input_costs).to be_within(1e-9).of((200_000 * 1.0 + 600_000 * 0.1 + 200_000 * 2.0) / 1_000_000)
+      end
+    end
+
+    context "when the registry has no cache prices" do
+      let(:provider) { LLM.openai(key: "test") }
+      let(:input_tokens) { 1_000_000 }
+      let(:prices) { LLM::Object.from(input: 1.0, output: 10.0) }
+
+      it "prices cache tokens at the input rate" do
+        expect(ctx.cost.input_costs).to be_within(1e-9).of(1.0)
+      end
+    end
+  end
 end

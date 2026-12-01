@@ -53,6 +53,10 @@ RSpec.describe "LLM::Anthropic::ResponseAdapter::Completion" do
     it "returns the cache read and creation tokens" do
       expect(completion.usage).to have_attributes(input_tokens: 10, cached_tokens: 300, cache_creation_tokens: 40)
     end
+
+    it "includes the cache tokens in the total tokens" do
+      expect(completion.total_tokens).to eq(370)
+    end
   end
 
   describe "#choices" do

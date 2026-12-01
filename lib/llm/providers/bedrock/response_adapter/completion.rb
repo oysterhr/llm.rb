@@ -71,7 +71,7 @@ module LLM::Bedrock::ResponseAdapter
     ##
     # (see LLM::Contract::Completion#total_tokens)
     def total_tokens
-      input_tokens + output_tokens
+      input_tokens + cached_tokens + cache_creation_tokens + output_tokens
     end
 
     ##

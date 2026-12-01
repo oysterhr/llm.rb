@@ -464,7 +464,13 @@ module LLM
     #  based on both the provider, and model
     def cost
       cost = LLM.registry_for(llm).cost(model:)
-      input_cost = (cost.input.to_f / 1_000_000.0) * usage.input_tokens
+      cached, written = usage.cached_tokens.to_i, usage.cache_creation_tokens.to_i
+      uncached = llm.input_tokens_include_cache? ? usage.input_tokens - cached - written : usage.input_tokens
+      input_cost = [
+        [cost.input, uncached],
+        [cost.cache_read || cost.input, cached],
+        [cost.cache_write || cost.input, written]
+      ].sum { |price, tokens| (price.to_f / 1_000_000.0) * tokens }
       output_cost = (cost.output.to_f / 1_000_000.0) * usage.output_tokens
       LLM::Cost.new(input_cost, output_cost)
     rescue LLM::NoSuchModelError, LLM::NoSuchRegistryError

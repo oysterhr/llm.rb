@@ -166,6 +166,12 @@ module LLM
     end
 
     ##
+    # (see LLM::Provider#input_tokens_include_cache?)
+    def input_tokens_include_cache?
+      false
+    end
+
+    ##
     # @return [String]
     def default_model
       "deepseek.v3.2"
