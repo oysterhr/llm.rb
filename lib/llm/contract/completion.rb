@@ -48,7 +48,7 @@ module LLM::Contract
     #  Returns the number of input tokens read from the provider's prompt cache.
     #  Providers that do not report it return 0.
     def cached_tokens
-      raise NotImplementedError, "#{self.class} does not implement '#{__method__}'"
+      0
     end
 
     ##
@@ -57,8 +57,9 @@ module LLM::Contract
     #  Providers that do not report it return 0. Anthropic reports one number for
     #  every cache TTL, although 5-minute and 1-hour writes are priced differently.
     def cache_creation_tokens
-      raise NotImplementedError, "#{self.class} does not implement '#{__method__}'"
+      0
     end
+    optional :cached_tokens, :cache_creation_tokens
 
     ##
     # @return [String]

@@ -23,6 +23,10 @@ RSpec.describe "LLM::Anthropic::ResponseAdapter::Completion" do
     it "returns 0 for total tokens" do
       expect(completion.total_tokens).to eq(0)
     end
+
+    it "returns 0 for cache tokens" do
+      expect(completion).to have_attributes(cached_tokens: 0, cache_creation_tokens: 0)
+    end
   end
 
   context "when usage is provided" do

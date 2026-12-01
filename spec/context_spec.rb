@@ -491,6 +491,12 @@ RSpec.describe LLM::Context do
     let(:provider) { LLM.openai(key: "test") }
     let(:model) { "gpt-5.4" }
 
+    it "returns zero usage without an assistant message" do
+      expect(ctx.usage).to have_attributes(
+        input_tokens: 0, output_tokens: 0, reasoning_tokens: 0, total_tokens: 0, cached_tokens: 0, cache_creation_tokens: 0
+      )
+    end
+
     it "zero-fills missing token fields" do
       ctx.messages << LLM::Message.new("assistant", "hello", usage: LLM::Object.from(input_tokens: 3))
       expect(ctx.usage.input_tokens).to eq(3)

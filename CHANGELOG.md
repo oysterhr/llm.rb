@@ -10,9 +10,9 @@
   them from their usage reports; Ollama returns 0. The telemetry tracer
   emits them as `gen_ai.usage.cache_read.input_tokens` and
   `gen_ai.usage.cache_creation.input_tokens`, and the logger tracer
-  logs them. `LLM::Contract::Completion` now requires both methods, so a
-  custom adapter that includes it must define them or it raises
-  `LLM::Contract::ContractError` when loaded.
+  logs them. Both are optional `LLM::Contract::Completion` methods that
+  default to 0, so custom adapters keep loading; `LLM::Contract#optional`
+  marks such methods. `LLM::Usage` defaults both to 0 when not given.
 
 ### Fix
 

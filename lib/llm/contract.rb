@@ -30,7 +30,21 @@ module LLM
   #   end
   module Contract
     ContractError = Class.new(LLM::Error)
-    require_relative "contract/completion"
+
+    ##
+    # Marks contract methods as optional: the contract's own definition is
+    # their default, so an including module does not have to define them.
+    # @param names [Array<Symbol>]
+    # @return [Array<Symbol>]
+    def optional(*names)
+      optional_methods.concat(names)
+    end
+
+    ##
+    # @api private
+    def optional_methods
+      @optional_methods ||= []
+    end
 
     ##
     # @api private
@@ -39,10 +53,12 @@ module LLM
       if meths.empty?
         raise ContractError, "#{mod} does not implement any methods required by #{self}"
       end
-      missing = instance_methods - meths
+      missing = instance_methods - meths - optional_methods
       if missing.any?
         raise ContractError, "#{mod} does not implement methods (#{missing.join(", ")}) required by #{self}"
       end
     end
+
+    require_relative "contract/completion"
   end
 end
