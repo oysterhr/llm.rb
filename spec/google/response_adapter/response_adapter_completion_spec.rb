@@ -26,4 +26,22 @@ RSpec.describe "LLM::Google::ResponseAdapter::Completion" do
       expect(completion.id).to be_nil
     end
   end
+
+  context "when the response reports cached content tokens" do
+    let(:usageMetadata) { {promptTokenCount: 10_000, candidatesTokenCount: 20, totalTokenCount: 10_020, cachedContentTokenCount: 8000} }
+    let(:responseId) { nil }
+
+    it "returns them as cached tokens" do
+      expect(completion.usage).to have_attributes(cached_tokens: 8000, cache_creation_tokens: 0)
+    end
+  end
+
+  context "when the response does not report cached content tokens" do
+    let(:usageMetadata) { {promptTokenCount: 10, candidatesTokenCount: 2, totalTokenCount: 12} }
+    let(:responseId) { nil }
+
+    it "returns 0" do
+      expect(completion.usage).to have_attributes(cached_tokens: 0)
+    end
+  end
 end

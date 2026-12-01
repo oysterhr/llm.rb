@@ -73,4 +73,22 @@ RSpec.describe "LLM::Bedrock::ResponseAdapter::Completion" do
       expect(completion.content).to eq("Answer")
     end
   end
+
+  context "when the response reports prompt cache tokens" do
+    let(:content) { [] }
+    let(:usage) { {inputTokens: 50, outputTokens: 5, cacheReadInputTokens: 9000, cacheWriteInputTokens: 200} }
+
+    it "returns the cache read and write tokens" do
+      expect(completion.usage).to have_attributes(cached_tokens: 9000, cache_creation_tokens: 200)
+    end
+  end
+
+  context "when the response does not report prompt cache tokens" do
+    let(:content) { [] }
+    let(:usage) { {inputTokens: 50, outputTokens: 5} }
+
+    it "returns 0 for both" do
+      expect(completion.usage).to have_attributes(cached_tokens: 0, cache_creation_tokens: 0)
+    end
+  end
 end

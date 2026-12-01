@@ -381,6 +381,8 @@ module LLM
         "gen_ai.response.model" => model,
         "gen_ai.usage.input_tokens" => res.usage.input_tokens,
         "gen_ai.usage.output_tokens" => res.usage.output_tokens,
+        "gen_ai.usage.cache_read.input_tokens" => res.usage.cached_tokens,
+        "gen_ai.usage.cache_creation.input_tokens" => res.usage.cache_creation_tokens,
         "output.value" => serialize_request_value(output_value)
       }.merge!(finish_attributes(operation, res)).compact
       attributes.each { span.set_attribute(_1, _2) }

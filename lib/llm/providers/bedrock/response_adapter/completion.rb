@@ -59,13 +59,13 @@ module LLM::Bedrock::ResponseAdapter
     ##
     # (see LLM::Contract::Completion#cached_tokens)
     def cached_tokens
-      0
+      body.usage&.cacheReadInputTokens || 0
     end
 
     ##
     # (see LLM::Contract::Completion#cache_creation_tokens)
     def cache_creation_tokens
-      0
+      body.usage&.cacheWriteInputTokens || 0
     end
 
     ##

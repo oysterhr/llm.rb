@@ -36,7 +36,7 @@ module LLM::Google::ResponseAdapter
     ##
     # (see LLM::Contract::Completion#cached_tokens)
     def cached_tokens
-      0
+      body.usageMetadata.cachedContentTokenCount || 0
     end
 
     ##

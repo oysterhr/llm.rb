@@ -54,7 +54,8 @@ module LLM::Contract
     ##
     # @return [Integer]
     #  Returns the number of input tokens written to the provider's prompt cache.
-    #  Providers that do not report it return 0.
+    #  Providers that do not report it return 0. Anthropic reports one number for
+    #  every cache TTL, although 5-minute and 1-hour writes are priced differently.
     def cache_creation_tokens
       raise NotImplementedError, "#{self.class} does not implement '#{__method__}'"
     end

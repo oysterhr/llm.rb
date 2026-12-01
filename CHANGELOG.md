@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Change
+
+* **Report prompt cache tokens** <br>
+  `LLM::Usage` and `LLM::Context#usage` now include `cached_tokens` and
+  `cache_creation_tokens`. OpenAI, Anthropic, Google and Bedrock read
+  them from their usage reports; Ollama returns 0. The telemetry tracer
+  emits them as `gen_ai.usage.cache_read.input_tokens` and
+  `gen_ai.usage.cache_creation.input_tokens`, and the logger tracer
+  logs them. `LLM::Contract::Completion` now requires both methods, so a
+  custom adapter that includes it must define them or it raises
+  `LLM::Contract::ContractError` when loaded.
+
 ## v8.1.2
 
 Changes since `v8.1.1`.
