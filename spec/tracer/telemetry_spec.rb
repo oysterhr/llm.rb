@@ -30,7 +30,7 @@ RSpec.describe LLM::Tracer::Telemetry do
 
   describe "#on_request_finish" do
     context "when given a chat operation" do
-      let(:usage) { LLM::Usage.new(input_tokens: 1, output_tokens: 2) }
+      let(:usage) { LLM::Usage.new(input_tokens: 10, output_tokens: 2, cached_tokens: 6, cache_creation_tokens: 3) }
       let(:res) { double("LLM::Response", id: "res_123", usage:, service_tier: "default", system_fingerprint: "yabadabadoo") }
       let(:span) { tracer.on_request_start(operation: "chat", model: "test-model") }
       let(:attributes) { {"gen_ai.operation.name" => "chat", "gen_ai.request.model" => "test-model"} }
@@ -40,6 +40,13 @@ RSpec.describe LLM::Tracer::Telemetry do
       it "finishes the span" do
         expect(span.name).to eq("chat test-model")
         expect(span.attributes).to match(hash_including(attributes))
+      end
+
+      it "records the prompt cache tokens" do
+        expect(span.attributes).to match(hash_including(
+          "gen_ai.usage.cache_read.input_tokens" => 6,
+          "gen_ai.usage.cache_creation.input_tokens" => 3
+        ))
       end
     end
 

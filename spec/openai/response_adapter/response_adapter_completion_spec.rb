@@ -23,6 +23,20 @@ RSpec.describe "LLM::OpenAI::ResponseAdapter::Completion" do
     it "returns 0 for total tokens" do
       expect(completion.total_tokens).to eq(0)
     end
+
+    it "returns 0 for cached tokens" do
+      expect(completion.cached_tokens).to eq(0)
+    end
+  end
+
+  context "when usage reports cached prompt tokens" do
+    let(:usage) do
+      LLM::Object.from(prompt_tokens: 100, completion_tokens: 20, total_tokens: 120, prompt_tokens_details: {cached_tokens: 64})
+    end
+
+    it "returns the cached tokens" do
+      expect(completion.usage).to have_attributes(input_tokens: 100, cached_tokens: 64, cache_creation_tokens: 0)
+    end
   end
 
   context "when usage is provided" do

@@ -44,6 +44,24 @@ module LLM::Contract
     end
 
     ##
+    # @return [Integer]
+    #  Returns the number of input tokens read from the provider's prompt cache.
+    #  Providers that do not report it return 0.
+    def cached_tokens
+      0
+    end
+
+    ##
+    # @return [Integer]
+    #  Returns the number of input tokens written to the provider's prompt cache.
+    #  Providers that do not report it return 0. Anthropic reports one number for
+    #  every cache TTL, although 5-minute and 1-hour writes are priced differently.
+    def cache_creation_tokens
+      0
+    end
+    optional :cached_tokens, :cache_creation_tokens
+
+    ##
     # @return [String]
     #  Returns the LLM response
     def content
@@ -72,7 +90,9 @@ module LLM::Contract
         input_tokens:,
         output_tokens:,
         reasoning_tokens:,
-        total_tokens:
+        total_tokens:,
+        cached_tokens:,
+        cache_creation_tokens:
       )
     end
 

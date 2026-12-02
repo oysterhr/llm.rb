@@ -491,12 +491,26 @@ RSpec.describe LLM::Context do
     let(:provider) { LLM.openai(key: "test") }
     let(:model) { "gpt-5.4" }
 
+    it "returns zero usage without an assistant message" do
+      expect(ctx.usage).to have_attributes(
+        input_tokens: 0, output_tokens: 0, reasoning_tokens: 0, total_tokens: 0, cached_tokens: 0, cache_creation_tokens: 0
+      )
+    end
+
     it "zero-fills missing token fields" do
       ctx.messages << LLM::Message.new("assistant", "hello", usage: LLM::Object.from(input_tokens: 3))
       expect(ctx.usage.input_tokens).to eq(3)
       expect(ctx.usage.output_tokens).to eq(0)
       expect(ctx.usage.reasoning_tokens).to eq(0)
       expect(ctx.usage.total_tokens).to eq(0)
+      expect(ctx.usage.cached_tokens).to eq(0)
+      expect(ctx.usage.cache_creation_tokens).to eq(0)
+    end
+
+    it "returns the cache token fields" do
+      usage = LLM::Object.from(input_tokens: 100, cached_tokens: 80, cache_creation_tokens: 5)
+      ctx.messages << LLM::Message.new("assistant", "hello", usage:)
+      expect(ctx.usage).to have_attributes(cached_tokens: 80, cache_creation_tokens: 5)
     end
 
     it "restores persisted compaction state" do
@@ -1036,6 +1050,45 @@ RSpec.describe LLM::Context do
           expect(ctx.messages[3]).to be_tool_return
           expect(ctx.messages[4].content).to eq("done")
         end
+      end
+    end
+  end
+
+  describe "#cost" do
+    let(:model) { "test-model" }
+    let(:prices) { LLM::Object.from(input: 1.0, output: 10.0, cache_read: 0.1, cache_write: 2.0) }
+    let(:usage) { LLM::Object.from(input_tokens:, output_tokens: 100, cached_tokens: 600_000, cache_creation_tokens: 200_000) }
+
+    before do
+      allow(LLM).to receive(:registry_for).and_return(double("LLM::Registry", cost: prices))
+      allow(ctx).to receive(:usage).and_return(usage)
+    end
+
+    context "when the provider counts cache tokens inside input tokens" do
+      let(:provider) { LLM.openai(key: "test") }
+      let(:input_tokens) { 1_000_000 }
+
+      it "prices cache reads and writes at their own rates" do
+        expect(ctx.cost.input_costs).to be_within(1e-9).of((200_000 * 1.0 + 600_000 * 0.1 + 200_000 * 2.0) / 1_000_000)
+      end
+    end
+
+    context "when the provider counts cache tokens outside input tokens" do
+      let(:provider) { LLM.anthropic(key: "test") }
+      let(:input_tokens) { 200_000 }
+
+      it "adds the cache reads and writes to the input cost" do
+        expect(ctx.cost.input_costs).to be_within(1e-9).of((200_000 * 1.0 + 600_000 * 0.1 + 200_000 * 2.0) / 1_000_000)
+      end
+    end
+
+    context "when the registry has no cache prices" do
+      let(:provider) { LLM.openai(key: "test") }
+      let(:input_tokens) { 1_000_000 }
+      let(:prices) { LLM::Object.from(input: 1.0, output: 10.0) }
+
+      it "prices cache tokens at the input rate" do
+        expect(ctx.cost.input_costs).to be_within(1e-9).of(1.0)
       end
     end
   end

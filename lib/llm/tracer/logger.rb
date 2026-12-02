@@ -175,6 +175,8 @@ module LLM
         response_id: res.id,
         input_tokens: res.usage.input_tokens,
         output_tokens: res.usage.output_tokens,
+        cached_tokens: res.usage.cached_tokens,
+        cache_creation_tokens: res.usage.cache_creation_tokens,
         **finish_attributes(operation, res)
       )
     end

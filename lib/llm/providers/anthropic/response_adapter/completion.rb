@@ -28,9 +28,21 @@ module LLM::Anthropic::ResponseAdapter
     end
 
     ##
+    # (see LLM::Contract::Completion#cached_tokens)
+    def cached_tokens
+      body.usage&.cache_read_input_tokens || 0
+    end
+
+    ##
+    # (see LLM::Contract::Completion#cache_creation_tokens)
+    def cache_creation_tokens
+      body.usage&.cache_creation_input_tokens || 0
+    end
+
+    ##
     # (see LLM::Contract::Completion#total_tokens)
     def total_tokens
-      input_tokens + output_tokens
+      input_tokens + cached_tokens + cache_creation_tokens + output_tokens
     end
 
     ##

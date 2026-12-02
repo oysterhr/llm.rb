@@ -180,6 +180,14 @@ class LLM::Provider
   end
 
   ##
+  # @return [Boolean]
+  #  Returns true when a response's input tokens include the tokens read
+  #  from or written to the prompt cache
+  def input_tokens_include_cache?
+    true
+  end
+
+  ##
   # @return [String]
   #  Returns the default model for chat completions
   def default_model

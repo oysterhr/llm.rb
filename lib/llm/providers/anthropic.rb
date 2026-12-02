@@ -91,6 +91,12 @@ module LLM
     end
 
     ##
+    # (see LLM::Provider#input_tokens_include_cache?)
+    def input_tokens_include_cache?
+      false
+    end
+
+    ##
     # Returns the default model for chat completions
     # @see https://docs.anthropic.com/en/docs/about-claude/models/all-models#model-comparison-table claude-sonnet-4-20250514
     # @return [String]

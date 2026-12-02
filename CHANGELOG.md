@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Change
+
+* **Report prompt cache tokens** <br>
+  `LLM::Usage` and `LLM::Context#usage` now include `cached_tokens` and
+  `cache_creation_tokens`. OpenAI, Anthropic, Google and Bedrock read
+  them from their usage reports; Ollama returns 0. The telemetry tracer
+  emits them as `gen_ai.usage.cache_read.input_tokens` and
+  `gen_ai.usage.cache_creation.input_tokens`, and the logger tracer
+  logs them. Both are optional `LLM::Contract::Completion` methods that
+  default to 0, so custom adapters keep loading; `LLM::Contract#optional`
+  marks such methods. `LLM::Usage` defaults both to 0 when not given.
+
+### Fix
+
+* **Count prompt cache tokens in totals and cost** <br>
+  Anthropic and Bedrock `total_tokens` now include cache reads and
+  writes, so `LLM::Compactor`'s `token_threshold:` sees the real prompt
+  size. `LLM::Context#cost` prices cache reads and writes at the
+  registry's `cache_read` and `cache_write` rates (the input rate when
+  missing), using the new `LLM::Provider#input_tokens_include_cache?`.
+
 ## v8.1.2
 
 Changes since `v8.1.1`.
