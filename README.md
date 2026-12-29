@@ -7,6 +7,15 @@
   <a href="https://github.com/llmrb/llm.rb/tags"><img src="https://img.shields.io/badge/version-8.1.1-green.svg?" alt="Version"></a>
 </p>
 
+## Disclaimer
+
+This repository is a fork of [r-uby-dev/llm](https://github.com/r-uby-dev/llm) and
+contains multiple vulnerabilities that have not been addressed. Use with caution and
+consider using the upstream source instead where security issues are actively addressed.
+
+The authors of llm.rb are Robert Gleeson and Antar Azri. <br>
+OysterHR benefits from their open source work and uses it to power their AI chatbot. 
+
 ## About
 
 llm.rb is the most capable runtime for building AI systems in Ruby.
